@@ -6,7 +6,7 @@
 # :life   one extra life (up to Tuning[:max_lives])
 # =============================================================================
 
-module Rift
+module Bango
 
   module Pickups
 

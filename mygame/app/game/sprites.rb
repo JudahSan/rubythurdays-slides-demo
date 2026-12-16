@@ -3,11 +3,11 @@
 # =============================================================================
 # Ships, bullets, pickups, effects and terrain come from Kenney's Pixel Shmup
 # pack (CC0, sprites/kenney/pixel-shmup/License.txt). Kenney has no dragon,
-# so the top-down player dragon in sprites/rift/ is drawn to match it
+# so the top-down player dragon in sprites/bango/ is drawn to match it
 # (regenerate with tools/dragon_sprite.py).
 # =============================================================================
 
-module Rift
+module Bango
 
   module Sprites
 
@@ -22,7 +22,7 @@ module Rift
     end
 
     def self.dragon(frame)
-      "sprites/rift/dragon-#{frame}.png"
+      "sprites/bango/dragon-#{frame}.png"
     end
 
     DRAGON_FRAMES = 2

@@ -6,7 +6,7 @@
 # needs storing: row 5000 looks the same whenever you reach it.
 # =============================================================================
 
-module Rift
+module Bango
 
   module Background
 

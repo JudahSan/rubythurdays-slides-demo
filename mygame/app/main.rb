@@ -5,7 +5,7 @@
 #   core/               pointers + hit-testing, music and sound
 #   ui/                 flat UI kit (text menus, rules, buttons) and layout
 #   data/               stage scripts and enemy types (data only)
-#   game/               Rift Riders itself, namespaced under Rift::
+#   game/               Bango Bie Riders itself, namespaced under Bango::
 #                       (tuning, viewport, controls, entities, play loop, HUD)
 #   scenes/             one <name>_tick per screen:
 #                       title, play, results, instructions, slides

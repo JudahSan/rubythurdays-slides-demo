@@ -2,7 +2,7 @@
 # game/effects.rb — Explosions, sparks, score popups, banners, screen flash
 # =============================================================================
 
-module Rift
+module Bango
 
   module Effects
 

@@ -4,7 +4,7 @@
 # Types and stage scripts are data: data/stages.rb.
 # =============================================================================
 
-module Rift
+module Bango
 
   module Enemies
 

@@ -2,7 +2,7 @@
 
 A small 2D game built with [DragonRuby GTK](https://dragonruby.org), with the talk's slide deck built into the game itself. Play the demo, press **Tab**, and you're back in the slides, with no switching between apps.
 
-The demo game is **Rift Riders**, a vertical shoot-'em-up. You fly a dragon across four stages (Savannah, Rift Valley, Mt Kenya and Nairobi), each ending with a boss. It plays in landscape (desktop, projector) and portrait (phone), with keyboard, gamepad or touch. Stages you reach are saved, so you can start a talk demo at any of them.
+The demo game is **Bango Bie Riders**, a vertical shoot-'em-up. You fly a dragon across four stages (Savannah, Rift Valley, Mt Kenya and Nairobi), each ending with a boss. It plays in landscape (desktop, projector) and portrait (phone), with keyboard, gamepad or touch. Stages you reach are saved, so you can start a talk demo at any of them.
 
 ## Run it
 
@@ -41,12 +41,12 @@ To package the game for distribution:
 
 ```
 app/main.rb      load order and the scene dispatcher
-app/game/        Rift Riders gameplay (module Rift), tuning in game/tuning.rb
+app/game/        Bango Bie Riders gameplay (module Bango), tuning in game/tuning.rb
 app/data/        enemy types and stage wave scripts
 app/scenes/      title, play, results, how to play, slides
 app/ui/, core/   UI kit, input and audio helpers
 sprites/kenney/  Kenney Pixel Shmup (CC0)
-sprites/rift/    the player dragon (tools/dragon_sprite.py)
+sprites/bango/    the player dragon (tools/dragon_sprite.py)
 sounds/, music/  audio
 ```
 

@@ -8,12 +8,12 @@
 # Speeds are world pixels per frame (60 frames a second). Times are frames
 # unless the name ends in _s (seconds).
 #
-# Rift::Tuning[:key] reads the live value. The mod panel (a later step) will
-# change values through Rift::Tuning.set, so read through [] every frame
+# Bango::Tuning[:key] reads the live value. The mod panel (a later step) will
+# change values through Bango::Tuning.set, so read through [] every frame
 # instead of copying a value into state.
 # =============================================================================
 
-module Rift
+module Bango
 
   WORLD_W = 240
   WORLD_H = 360

@@ -6,7 +6,7 @@
 # brings its own attacks and, optionally, minions.
 # =============================================================================
 
-module Rift
+module Bango
 
   module Boss
 

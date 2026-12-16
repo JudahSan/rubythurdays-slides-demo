@@ -23,7 +23,7 @@
 # attacks are [kind, every frames]; minions spawn every N frames.
 # =============================================================================
 
-module Rift
+module Bango
 
   ENEMY_TYPES = {
     scout:       { ship: 6, size: 28, hit_r: 9,  hp: 1,  speed: 1.4, score: 100,  fire: nil,                            drops: false },

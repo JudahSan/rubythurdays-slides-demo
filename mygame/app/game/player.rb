@@ -2,7 +2,7 @@
 # game/player.rb — The dragon: movement, firing, roar, getting hit
 # =============================================================================
 
-module Rift
+module Bango
 
   module Player
 

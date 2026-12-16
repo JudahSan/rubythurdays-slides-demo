@@ -1,9 +1,9 @@
-# Game Brief: Rift Riders
+# Game Brief: Bango Bie Riders
 
 ## In your words
 "the current game is a presentation and a sample game made with dragon ruby. the game is too basic for the next target audience and code is too jumbled up. i want to idead of more refined game and hooks up well with the presentation and is playable in large and small viewport. preferable one with many levels or one level that gets increasingly hard, we will also levelete asseets that are free from kenny"
 
-Picked: Rift Riders (vertical shmup).
+Picked: Bango Bie Riders (vertical shmup).
 
 After play: "it's good, dragon looks sideways though, the home menu design has too much going on, the slides too, a minimulistic 2d artistic style is better with multiple levels now, the current level was too easy"
 

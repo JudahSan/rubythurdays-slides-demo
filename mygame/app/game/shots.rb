@@ -4,7 +4,7 @@
 # A shot is { x:, y:, vx:, vy:, dmg:, r:, path: } in world space.
 # =============================================================================
 
-module Rift
+module Bango
 
   module Shots
 

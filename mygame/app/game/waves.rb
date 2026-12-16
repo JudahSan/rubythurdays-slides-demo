@@ -2,7 +2,7 @@
 # game/waves.rb — Turns a stage script into a timed spawn queue
 # =============================================================================
 
-module Rift
+module Bango
 
   module Waves
 

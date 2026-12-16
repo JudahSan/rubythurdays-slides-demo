@@ -211,6 +211,151 @@ module Main
       ] },
   ]
 
+  # Second deck, for a DragonRuby-focused talk. Same format: the first and last
+  # slides are heroes, a slide with no lines is a section divider, and
+  # "Head: text" draws Head in the accent colour.
+  DRAGONRUBY_SLIDES = [
+    { title: "DragonRuby Game Toolkit",
+      lines: ["How it works, what's under the hood, and why it's built for game jams"] },
+
+    { title: "What is DragonRuby GTK?",
+      lines: [
+        "A 2D game engine: you write Ruby, it ships native games",
+        "Its own Ruby runtime, built on mruby with Ruby 2.x syntax",
+        "C side by Ryan C. Gordon (of SDL fame), Ruby side by Amir Rajan",
+        "Zero dependencies: unzip it and run. No installer, no gems",
+      ] },
+
+    { title: "How it works", lines: [] },
+
+    { title: "The whole engine is one method",
+      lines: [
+        "tick(args): the engine calls it 60 times a second",
+        "args.state: your game's memory, kept between frames",
+        "args.inputs: keyboard, mouse, touch and gamepads, already merged",
+        "args.outputs: push what to draw this frame. The engine draws it, then clears it",
+      ] },
+
+    { title: "Everything is data",
+      lines: [
+        "A sprite is a hash with x, y, w, h and a path to a PNG",
+        "Labels, solids, lines and sounds work the same way",
+        "No scene graph, no editor, no components to wire up",
+        "Immediate mode: describe the whole frame, every frame",
+      ] },
+
+    { title: "The development loop",
+      lines: [
+        "Hot reload: save a file and the running game picks it up, state intact",
+        "Console: press ~ to inspect and change the live game",
+        "Replays: --record a session, then --replay it to catch a bug",
+        "Errors: shown in the game window, and written to a log file",
+      ] },
+
+    { title: "Under the hood", lines: [] },
+
+    { title: "A multilevel runtime",
+      lines: [
+        "Levels 1-2: mruby, tuned for the platforms it targets",
+        "Level 3: portable C libraries with Ruby bindings",
+        "Level 4: SDL for windows, input, audio and graphics",
+        "Level 5: generated glue to each platform's native APIs",
+        "Level 6: an LLVM compiler for very fast code paths",
+      ] },
+
+    { title: "One codebase, many platforms",
+      lines: [
+        "Desktop: Windows, macOS, Linux and Raspberry Pi",
+        "Web: WebAssembly, so itch.io can run it in the browser",
+        "Mobile and consoles: on the Pro and higher licences",
+        "One command: dragonruby-publish --package builds every target",
+      ] },
+
+    { title: "Gotchas from building this game",
+      lines: [
+        "It's mruby: no gems, and a subset of the standard library",
+        "Integer / Integer gives a Float here: 360 / 16 is 22.5",
+        "hash.size is Hash#size, not your :size key",
+        "Frame budget: allocate little inside tick, it runs at 60 fps",
+      ] },
+
+    { title: "Why it's great for game jams", lines: [] },
+
+    { title: "Jam-ready from minute one",
+      lines: [
+        "Unzip and run: nothing to install over venue Wi-Fi",
+        "Small: the Linux engine binary is about 6 MB, and it starts instantly",
+        "Hot reload keeps you in flow when the clock is ticking",
+        "Web build: judges play your game in the browser on itch.io",
+      ] },
+
+    { title: "Scope stays small",
+      lines: [
+        "No editor to learn: your text editor and the bundled docs",
+        "Over 200 sample games ship in the zip to copy from",
+        "Plain Ruby: teammates can read each other's code",
+        "2D only, which is exactly the size of a jam game",
+      ] },
+
+    { title: "Cost and access",
+      lines: [
+        "It's paid software, and the team asks people who can afford it to pay",
+        "Free licence: students, under-18s, teachers and mentors",
+        "Free licence: anyone earning under $2,000 a month",
+        "Community: the DragonRuby Discord answers questions fast",
+      ] },
+
+    { title: "Live demo: Bango Bie Riders",
+      lines: [
+        "Press TAB to jump into the game",
+        "Four stages, four bosses, about 3,300 lines of Ruby",
+        "Landscape and portrait, keyboard, gamepad and touch",
+        "Press TAB again to come back here",
+      ] },
+
+    { title: "Bango Bie Riders under the hood",
+      lines: [
+        "Waves and bosses are data: data/stages.rb",
+        "Every gameplay number lives in one table: game/tuning.rb",
+        "The 240x360 world is scaled by whole numbers, so pixels stay crisp",
+        "The dragon sprite is drawn by a 113-line Python script",
+      ] },
+
+    { title: "Thank You!",
+      lines: [
+        "Go make something in 48 hours.",
+        "",
+        "Questions?",
+        "by Judahsan",
+      ] },
+  ]
+
+  # The decks the title menu can open. args.state.deck indexes this list.
+  DECKS = [
+    { name: "Kenya ecosystem", slides: SLIDES },
+    { name: "DragonRuby",      slides: DRAGONRUBY_SLIDES },
+  ]
+  DECK_FILE = "bango-deck.txt"
+
+  def deck_index(args)
+    if args.state.deck.nil?
+      saved = args.gtk.read_file(DECK_FILE).to_s.strip
+      args.state.deck = saved.empty? ? 0 : saved.to_i.clamp(0, DECKS.length - 1)
+    end
+    args.state.deck
+  end
+
+  def deck_slides(args)
+    DECKS[deck_index(args)][:slides]
+  end
+
+  # Step to the next or previous deck, start it at slide 1 and remember it
+  def switch_deck(args, dir)
+    args.state.deck        = (deck_index(args) + dir) % DECKS.length
+    args.state.slide_index = 0
+    args.gtk.write_file(DECK_FILE, args.state.deck.to_s)
+  end
+
   # [font size_enum, line_height, wrap_width_in_chars]
   # First step whose card bottom clears the footer (y >= 88) wins.
   SLIDE_STEPS_DESKTOP  = [[6, 52, 58], [5, 46, 66], [4, 40, 76], [3, 36, 86]]
@@ -247,15 +392,15 @@ module Main
   # ---------------------------------------------------------------------------
 
   # Section counter increments at every empty-body (divider) slide
-  def slide_section(index)
+  def slide_section(slides, index)
     n = 0
-    (0..index).each { |i| n += 1 if SLIDES[i][:lines].empty? }
+    (0..index).each { |i| n += 1 if slides[i][:lines].empty? }
     n
   end
 
-  def slide_kind(index)
-    return :hero    if index == 0 || index == SLIDES.length - 1
-    return :section if SLIDES[index][:lines].empty?
+  def slide_kind(slides, index)
+    return :hero    if index == 0 || index == slides.length - 1
+    return :section if slides[index][:lines].empty?
     :content
   end
 
@@ -306,10 +451,10 @@ module Main
     back = layout(args).btn_back
     w    = args.grid.w
     rule(args, 0, 0, w, SURFACE, 4)
-    rule(args, 0, 0, (w * (index + 1) / SLIDES.length).round, accent, 4)
+    rule(args, 0, 0, (w * (index + 1) / deck_slides(args).length).round, accent, 4)
 
     mid = back.y + back.h / 2
-    text(args, back.x - 28, mid, "#{(index + 1).to_s.rjust(2, '0')} / #{SLIDES.length}", 1, MUTED, align: 2)
+    text(args, back.x - 28, mid, "#{(index + 1).to_s.rjust(2, '0')} / #{deck_slides(args).length}", 1, MUTED, align: 2)
     unless portrait?(args)
       text(args, slide_margin(args), mid, touch ? "Tap left / right" : "\u2190 \u2192  or  Space", 0, MUTED)
     end
@@ -352,7 +497,7 @@ module Main
     lines = wrap_lines(slide[:title], port ? 18 : 30)
     y     = (args.grid.h / 2 + (lines.length - 1) * step / 2 + 40).round
 
-    slide_label(args, x, y + step, "Part #{slide_section(index)}", port ? 30 : 32, accent, alpha)
+    slide_label(args, x, y + step, "Part #{slide_section(deck_slides(args), index)}", port ? 30 : 32, accent, alpha)
     lines.each_with_index { |t, i| slide_label(args, x, y - i * step, t, px, PAPER, alpha) }
     rule(args, x + 4, y - (lines.length - 1) * step - step * 0.8, 72, accent, 6, alpha)
   end
@@ -438,18 +583,19 @@ module Main
         args.state.slide_index += pt.x < args.grid.w * 0.35 ? -1 : 1
       end
     end
-    args.state.slide_index = args.state.slide_index.clamp(0, SLIDES.length - 1)
+    slides = deck_slides(args)
+    args.state.slide_index = args.state.slide_index.clamp(0, slides.length - 1)
 
     index = args.state.slide_index
     args.state.slide_shown_at = Kernel.tick_count if index != previous_index || args.state.slide_shown_at.nil?
 
-    slide  = SLIDES[index]
-    accent = STAGE_ACCENTS[slide_section(index) % STAGE_ACCENTS.length]
+    slide  = slides[index]
+    accent = STAGE_ACCENTS[slide_section(slides, index) % STAGE_ACCENTS.length]
     alpha  = slide_alpha(args)
 
     ink_background(args)
 
-    case slide_kind(index)
+    case slide_kind(slides, index)
     when :hero    then draw_hero_slide(args, slide, accent, touch, alpha)
     when :section then draw_section_slide(args, slide, accent, touch, alpha, index)
     else               draw_content_slide(args, slide, accent, touch, alpha, index)

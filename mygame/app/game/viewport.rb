@@ -8,7 +8,7 @@
 # Any other canvas gets the largest whole-number scale that fits.
 # =============================================================================
 
-module Rift
+module Bango
 
   class Viewport
 

@@ -13,12 +13,12 @@ module Main
 
     items = [[:play, "Play"]]
     if unlocked > 1
-      stage = Rift::STAGES[start]
+      stage = Bango::STAGES[start]
       items << [:stage, "Start at  ‹ #{start + 1}  #{stage[:name].capitalize} ›"]
     end
     items + [
       [:how,    "How to play"],
-      [:slides, "Slides"],
+      [:slides, "Slides  ‹ #{DECKS[deck_index(args)][:name]} ›"],
       [:sound,  "Sound: #{music_muted?(args) ? 'off' : 'on'}"],
       [:touch,  "Touch controls: #{touch_ui?(args) ? 'on' : 'off'}"],
       [:quit,   "Quit"],
@@ -50,21 +50,21 @@ module Main
     dx   = Math.sin(t / 90.0) * 24
     dy   = Math.sin(t / 37.0) * 10
     args.outputs.sprites << { x: sun_x - size / 2 + dx, y: sun_y - size / 2 + 20 + dy,
-                              w: size, h: size, path: Rift::Sprites.dragon(t.idiv(14) % 2),
+                              w: size, h: size, path: Bango::Sprites.dragon(t.idiv(14) % 2),
                               angle: -dx * 0.4, r: INK[0], g: INK[1], b: INK[2],
                               scale_quality_enum: 0 }
 
     # --- Name ------------------------------------------------------------------
     if port
       text(args, w / 2, h - 90,  "DRAGONRUBY  ·  2D GAME DEV", 0, MUTED, align: 1)
-      title_word(args, w / 2, h - 170, "RIFT RIDERS", 72, 1)
+      title_word(args, w / 2, h - 170, "BANGO BIE RIDERS", 56, 1)
       menu_x, menu_y, align = w / 2, (h * 0.30).round, 1
     else
       text(args, 96, h - 80, "DRAGONRUBY  ·  2D GAME DEV", 0, MUTED)
-      title_word(args, 90, h - 160, "RIFT", 112, 0)
-      title_word(args, 90, h - 270, "RIDERS", 112, 0)
-      rule(args, 98, h - 342, 72, accent, 6)
-      menu_x, menu_y, align = 124, h - 392, 0
+      title_word(args, 90, h - 160, "BANGO BIE", 88, 0)
+      title_word(args, 90, h - 250, "RIDERS", 88, 0)
+      rule(args, 98, h - 316, 72, accent, 6)
+      menu_x, menu_y, align = 124, h - 366, 0
     end
 
     best = args.state.high_score.to_i
@@ -102,6 +102,8 @@ module Main
       args.state.scene = "instructions"
     when :slides
       toggle_slides(args)
+    when :slides_left, :slides_right
+      switch_deck(args, picked == :slides_left ? -1 : 1)
     when :sound
       toggle_mute(args)
     when :touch

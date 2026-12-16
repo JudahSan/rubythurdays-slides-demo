@@ -13,7 +13,7 @@
 # The scene then starts the next stage with Play.create(..., carry: play).
 # =============================================================================
 
-module Rift
+module Bango
 
   module Play
 

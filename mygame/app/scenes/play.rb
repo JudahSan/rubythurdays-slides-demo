@@ -1,13 +1,13 @@
 # =============================================================================
-# scenes/play.rb — The "play" scene: runs Rift::Play, moves between stages,
+# scenes/play.rb — The "play" scene: runs Bango::Play, moves between stages,
 #                  pause menu, saved best score and stage progress
 # Depends on: game/*, core/*, ui/minimal.rb
 # =============================================================================
 
 module Main
 
-  HIGH_SCORE_FILE = "rift-high-score.txt"
-  PROGRESS_FILE   = "rift-progress.txt"   # number of stages unlocked
+  HIGH_SCORE_FILE = "bango-high-score.txt"
+  PROGRESS_FILE   = "bango-progress.txt"   # number of stages unlocked
 
   def load_high_score(args)
     args.state.high_score ||= args.gtk.read_file(HIGH_SCORE_FILE).to_i
@@ -20,18 +20,18 @@ module Main
   end
 
   def load_progress(args)
-    args.state.unlocked ||= args.gtk.read_file(PROGRESS_FILE).to_i.clamp(1, Rift::STAGES.length)
+    args.state.unlocked ||= args.gtk.read_file(PROGRESS_FILE).to_i.clamp(1, Bango::STAGES.length)
   end
 
   def unlock_stage(args, count)
     return if count <= load_progress(args)
-    args.state.unlocked = count.clamp(1, Rift::STAGES.length)
+    args.state.unlocked = count.clamp(1, Bango::STAGES.length)
     args.gtk.write_file(PROGRESS_FILE, args.state.unlocked.to_s)
   end
 
   # Starts a fresh run at the given stage
   def begin_play(args, stage_index = 0)
-    args.state.play    = Rift::Play.create(stage_index: stage_index, high_score: load_high_score(args))
+    args.state.play    = Bango::Play.create(stage_index: stage_index, high_score: load_high_score(args))
     args.state.paused  = false
     args.state.drag_at = nil
     args.state.results = nil
@@ -62,7 +62,7 @@ module Main
   def play_tick(args)
     begin_play(args) unless args.state.play
     play = args.state.play
-    vp   = Rift::Viewport.for(args)
+    vp   = Bango::Viewport.for(args)
 
     if args.state.paused
       render_play(args, play, vp)
@@ -70,13 +70,13 @@ module Main
       return
     end
 
-    ctl = Rift::Controls.read(args, vp)
+    ctl = Bango::Controls.read(args, vp)
     if ctl.pause
       set_paused(args, true)
       play_click(args)
     end
 
-    result = Rift::Play.update(play, ctl)
+    result = Bango::Play.update(play, ctl)
     play.sounds.each { |s| play_sfx(args, s) }
     play.sounds.clear
 
@@ -86,16 +86,16 @@ module Main
 
   def render_play(args, play, vp)
     args.outputs.background_color = INK
-    args.outputs.sprites << Rift::Play.render(play, vp)
-    Rift::Effects.render_labels(args, play, vp, self)
-    Rift::Hud.render(args, play, vp, self)
+    args.outputs.sprites << Bango::Play.render(play, vp)
+    Bango::Effects.render_labels(args, play, vp, self)
+    Bango::Hud.render(args, play, vp, self)
   end
 
   def stage_finished(args, play, result)
-    if result == :clear && !Rift::Play.last_stage?(play)
+    if result == :clear && !Bango::Play.last_stage?(play)
       nxt = play.stage_index + 1
       unlock_stage(args, nxt + 1)
-      args.state.play = Rift::Play.create(stage_index: nxt, high_score: load_high_score(args), carry: play)
+      args.state.play = Bango::Play.create(stage_index: nxt, high_score: load_high_score(args), carry: play)
       return
     end
     finish_run(args, play, result)

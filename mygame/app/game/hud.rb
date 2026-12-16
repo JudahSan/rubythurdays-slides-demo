@@ -7,7 +7,7 @@
 # disc, ring, with_shadow) from ui/minimal.rb and ui/button.rb.
 # =============================================================================
 
-module Rift
+module Bango
 
   module Hud
 

@@ -7,7 +7,7 @@ mirrored for the right. Edit the grids and rerun:
 
     python3 tools/dragon_sprite.py
 
-Writes mygame/sprites/rift/dragon-0.png and dragon-1.png. No dependencies.
+Writes mygame/sprites/bango/dragon-0.png and dragon-1.png. No dependencies.
 """
 import os
 import struct
@@ -106,7 +106,7 @@ def write_png(path, rows):
 
 
 if __name__ == "__main__":
-    out = os.path.join(os.path.dirname(__file__), "..", "mygame", "sprites", "rift")
+    out = os.path.join(os.path.dirname(__file__), "..", "mygame", "sprites", "bango")
     os.makedirs(out, exist_ok=True)
     for i, wings in enumerate([WINGS_DOWN, WINGS_UP]):
         write_png(os.path.join(out, f"dragon-{i}.png"), frame(wings))

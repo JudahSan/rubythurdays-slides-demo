@@ -2,7 +2,7 @@
 # game/collisions.rb — Who hit whom (circle vs circle)
 # =============================================================================
 
-module Rift
+module Bango
 
   module Collisions
 

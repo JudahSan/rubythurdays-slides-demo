@@ -15,7 +15,7 @@
 #           not its position) · fire is automatic · ROAR and PAUSE buttons
 # =============================================================================
 
-module Rift
+module Bango
 
   module Controls
 
