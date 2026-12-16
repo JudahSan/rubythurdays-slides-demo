@@ -2,7 +2,7 @@
 
 A small 2D game built with [DragonRuby GTK](https://dragonruby.org), with the talk's slide deck built into the game itself. Play the demo, press **Tab**, and you're back in the slides, with no switching between apps.
 
-You are a dragon. Shoot fireballs at the targets before the 30 seconds run out and beat your high score.
+The demo game is **Rift Riders**, a vertical shoot-'em-up. You fly a dragon across four stages (Savannah, Rift Valley, Mt Kenya and Nairobi), each ending with a boss. It plays in landscape (desktop, projector) and portrait (phone), with keyboard, gamepad or touch. Stages you reach are saved, so you can start a talk demo at any of them.
 
 ## Run it
 
@@ -26,28 +26,33 @@ To package the game for distribution:
 
 ## Controls
 
-| Action | Keys |
-| --- | --- |
-| Move | Arrows or WASD (gamepad works too) |
-| Fire / select | Z or J (gamepad A) |
-| Pause | Enter (gamepad Start) |
-| Toggle music | P |
-| Switch game and slides | Tab |
+| Action | Keyboard | Gamepad | Touch |
+| --- | --- | --- | --- |
+| Move | Arrows or WASD | Stick or d-pad | Drag anywhere |
+| Fire | Z, J or Space (hold) | A | Automatic |
+| Roar (when the meter is full) | X, K or Shift | B | ROAR button |
+| Pause | Enter or Esc | Start | PAUSE button |
+| Switch game and slides | Tab | | Slides button |
+| Toggle touch controls | M | | |
 
 **Slides:** Left/Right, Space, or PageUp/PageDown to change slides.
 
 ## Project layout
 
 ```
-app/main.rb      game scenes (title, gameplay, game over) and the slides
-sprites/         dragon, fireball, and target art
-sounds/          music and sound effects
-fonts/           Press Start 2P (pixel font)
+app/main.rb      load order and the scene dispatcher
+app/game/        Rift Riders gameplay (module Rift), tuning in game/tuning.rb
+app/data/        enemy types and stage wave scripts
+app/scenes/      title, play, results, how to play, slides
+app/ui/, core/   UI kit, input and audio helpers
+sprites/kenney/  Kenney Pixel Shmup (CC0)
+sprites/rift/    the player dragon (tools/dragon_sprite.py)
+sounds/, music/  audio
 ```
 
 ## How the slides work
 
-The game uses a scene dispatcher: `tick` calls `"#{scene}_tick"`. Slides are just another scene (`slides_tick`) driven by the `SLIDES` array in `app/main.rb`. Tab saves the current scene, switches to slides, and returns to it on the next press. A round in progress is paused while you present.
+The game uses a scene dispatcher: `tick` calls `"#{scene}_tick"`. Slides are just another scene (`slides_tick`) driven by the `SLIDES` array in `app/scenes/slides.rb`. Tab saves the current scene, switches to slides, and returns to it on the next press. A run in progress is paused while you present, and Back returns to it.
 
 ## References & Resources
 

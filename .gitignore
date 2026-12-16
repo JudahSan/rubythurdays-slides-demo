@@ -26,3 +26,14 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+
+# Tinkering
+DontTouchNotes/
+
+# Local tooling
+.claude/
+CLAUDE.md
+
+# Game save data
+rift-high-score.txt
+rift-progress.txt
