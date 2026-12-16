@@ -16,7 +16,7 @@
 devid=judahsan
 devtitle=judahsan
 gameid=2d-game-dev-with-dragonruby
-gametitle=2D Game Dev with DragonRuby
+gametitle=Bango Bie Riders
 version=0.1
 icon=metadata/icon.png
 

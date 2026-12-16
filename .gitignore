@@ -26,3 +26,15 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+
+# Tinkering
+DontTouchNotes/
+
+# Local tooling
+.claude/
+CLAUDE.md
+
+# Game save data
+bango-high-score.txt
+bango-progress.txt
+bango-deck.txt

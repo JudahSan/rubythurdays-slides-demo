@@ -1,7 +1,7 @@
 # =============================================================================
 # scenes/slides.rb — Slide deck data, rendering, and navigation
-# Depends on: constants.rb, ui/button.rb, helpers/rendering.rb
-# Back button always returns to "title" (main menu), regardless of origin.
+# Depends on: constants.rb, ui/minimal.rb, ui/layout.rb
+# Back returns to a paused run if one is in progress, else the main menu.
 # =============================================================================
 
 module Main
@@ -211,6 +211,151 @@ module Main
       ] },
   ]
 
+  # Second deck, for a DragonRuby-focused talk. Same format: the first and last
+  # slides are heroes, a slide with no lines is a section divider, and
+  # "Head: text" draws Head in the accent colour.
+  DRAGONRUBY_SLIDES = [
+    { title: "DragonRuby Game Toolkit",
+      lines: ["How it works, what's under the hood, and why it's built for game jams"] },
+
+    { title: "What is DragonRuby GTK?",
+      lines: [
+        "A 2D game engine: you write Ruby, it ships native games",
+        "Its own Ruby runtime, built on mruby with Ruby 2.x syntax",
+        "C side by Ryan C. Gordon (of SDL fame), Ruby side by Amir Rajan",
+        "Zero dependencies: unzip it and run. No installer, no gems",
+      ] },
+
+    { title: "How it works", lines: [] },
+
+    { title: "The whole engine is one method",
+      lines: [
+        "tick(args): the engine calls it 60 times a second",
+        "args.state: your game's memory, kept between frames",
+        "args.inputs: keyboard, mouse, touch and gamepads, already merged",
+        "args.outputs: push what to draw this frame. The engine draws it, then clears it",
+      ] },
+
+    { title: "Everything is data",
+      lines: [
+        "A sprite is a hash with x, y, w, h and a path to a PNG",
+        "Labels, solids, lines and sounds work the same way",
+        "No scene graph, no editor, no components to wire up",
+        "Immediate mode: describe the whole frame, every frame",
+      ] },
+
+    { title: "The development loop",
+      lines: [
+        "Hot reload: save a file and the running game picks it up, state intact",
+        "Console: press ~ to inspect and change the live game",
+        "Replays: --record a session, then --replay it to catch a bug",
+        "Errors: shown in the game window, and written to a log file",
+      ] },
+
+    { title: "Under the hood", lines: [] },
+
+    { title: "A multilevel runtime",
+      lines: [
+        "Levels 1-2: mruby, tuned for the platforms it targets",
+        "Level 3: portable C libraries with Ruby bindings",
+        "Level 4: SDL for windows, input, audio and graphics",
+        "Level 5: generated glue to each platform's native APIs",
+        "Level 6: an LLVM compiler for very fast code paths",
+      ] },
+
+    { title: "One codebase, many platforms",
+      lines: [
+        "Desktop: Windows, macOS, Linux and Raspberry Pi",
+        "Web: WebAssembly, so itch.io can run it in the browser",
+        "Mobile and consoles: on the Pro and higher licences",
+        "One command: dragonruby-publish --package builds every target",
+      ] },
+
+    { title: "Gotchas from building this game",
+      lines: [
+        "It's mruby: no gems, and a subset of the standard library",
+        "Integer / Integer gives a Float here: 360 / 16 is 22.5",
+        "hash.size is Hash#size, not your :size key",
+        "Frame budget: allocate little inside tick, it runs at 60 fps",
+      ] },
+
+    { title: "Why it's great for game jams", lines: [] },
+
+    { title: "Jam-ready from minute one",
+      lines: [
+        "Unzip and run: nothing to install over venue Wi-Fi",
+        "Small: the Linux engine binary is about 6 MB, and it starts instantly",
+        "Hot reload keeps you in flow when the clock is ticking",
+        "Web build: judges play your game in the browser on itch.io",
+      ] },
+
+    { title: "Scope stays small",
+      lines: [
+        "No editor to learn: your text editor and the bundled docs",
+        "Over 200 sample games ship in the zip to copy from",
+        "Plain Ruby: teammates can read each other's code",
+        "2D only, which is exactly the size of a jam game",
+      ] },
+
+    { title: "Cost and access",
+      lines: [
+        "It's paid software, and the team asks people who can afford it to pay",
+        "Free licence: students, under-18s, teachers and mentors",
+        "Free licence: anyone earning under $2,000 a month",
+        "Community: the DragonRuby Discord answers questions fast",
+      ] },
+
+    { title: "Live demo: Bango Bie Riders",
+      lines: [
+        "Press TAB to jump into the game",
+        "Four stages, four bosses, about 3,300 lines of Ruby",
+        "Landscape and portrait, keyboard, gamepad and touch",
+        "Press TAB again to come back here",
+      ] },
+
+    { title: "Bango Bie Riders under the hood",
+      lines: [
+        "Waves and bosses are data: data/stages.rb",
+        "Every gameplay number lives in one table: game/tuning.rb",
+        "The 240x360 world is scaled by whole numbers, so pixels stay crisp",
+        "The dragon sprite is drawn by a 113-line Python script",
+      ] },
+
+    { title: "Thank You!",
+      lines: [
+        "Go make something in 48 hours.",
+        "",
+        "Questions?",
+        "by Judahsan",
+      ] },
+  ]
+
+  # The decks the title menu can open. args.state.deck indexes this list.
+  DECKS = [
+    { name: "Kenya ecosystem", slides: SLIDES },
+    { name: "DragonRuby",      slides: DRAGONRUBY_SLIDES },
+  ]
+  DECK_FILE = "bango-deck.txt"
+
+  def deck_index(args)
+    if args.state.deck.nil?
+      saved = args.gtk.read_file(DECK_FILE).to_s.strip
+      args.state.deck = saved.empty? ? 0 : saved.to_i.clamp(0, DECKS.length - 1)
+    end
+    args.state.deck
+  end
+
+  def deck_slides(args)
+    DECKS[deck_index(args)][:slides]
+  end
+
+  # Step to the next or previous deck, start it at slide 1 and remember it
+  def switch_deck(args, dir)
+    args.state.deck        = (deck_index(args) + dir) % DECKS.length
+    args.state.slide_index = 0
+    args.gtk.write_file(DECK_FILE, args.state.deck.to_s)
+  end
+
   # [font size_enum, line_height, wrap_width_in_chars]
   # First step whose card bottom clears the footer (y >= 88) wins.
   SLIDE_STEPS_DESKTOP  = [[6, 52, 58], [5, 46, 66], [4, 40, 76], [3, 36, 86]]
@@ -222,20 +367,22 @@ module Main
   # Navigation — Back always returns to the main menu ("title")
   # ---------------------------------------------------------------------------
 
+  # TAB (or the Slides / Back buttons) flips between the deck and the game.
+  # A run in progress is paused, not lost: Back from the deck returns to it.
   def toggle_slides(args)
-    args.state.stick = nil
+    args.state.drag_at = nil
 
     if args.state.scene == "slides"
       play_click(args)
-      args.state.scene = "title"
-      args.state.title_arrived_at = Kernel.tick_count
-    else
-      # Freeze a live round while presenting
-      if args.state.scene == "gameplay" && args.state.timer && args.state.timer >= 0
-        args.state.paused = true
-        music = args.audio[:music]
-        music.paused = true if music
+      if args.state.play
+        args.state.scene = "play"
+        set_paused(args, true)
+      else
+        args.state.scene = "title"
+        args.state.title_arrived_at = Kernel.tick_count
       end
+    else
+      set_paused(args, true) if args.state.scene == "play"
       args.state.scene = "slides"
     end
   end
@@ -245,15 +392,15 @@ module Main
   # ---------------------------------------------------------------------------
 
   # Section counter increments at every empty-body (divider) slide
-  def slide_section(index)
+  def slide_section(slides, index)
     n = 0
-    (0..index).each { |i| n += 1 if SLIDES[i][:lines].empty? }
+    (0..index).each { |i| n += 1 if slides[i][:lines].empty? }
     n
   end
 
-  def slide_kind(index)
-    return :hero    if index == 0 || index == SLIDES.length - 1
-    return :section if SLIDES[index][:lines].empty?
+  def slide_kind(slides, index)
+    return :hero    if index == 0 || index == slides.length - 1
+    return :section if slides[index][:lines].empty?
     :content
   end
 
@@ -285,262 +432,135 @@ module Main
   end
 
   # ---------------------------------------------------------------------------
-  # Slide background
+  # Look: flat ink page, big left-aligned title, one accent rule, plain text.
+  # Each section (divider slide) takes the next stage accent colour.
   # ---------------------------------------------------------------------------
 
-  def draw_slide_background(args, accent)
-    draw_gradient(args, SLIDE_BG_STOPS, 24)
-
-    # Decorative glow anchored to the top-right of the canvas
-    gx = (args.grid.w * 0.87).round
-    gy = (args.grid.h * 0.89).round
-    args.outputs.sprites << disc(gx, gy, 240, { r: accent[0], g: accent[1], b: accent[2], a: 22 }, 10)
-    args.outputs.sprites << disc(gx, gy, 150, { r: accent[0], g: accent[1], b: accent[2], a: 26 },  8)
-
-    # Drifting bubbles spread across the actual canvas width
-    t       = Kernel.tick_count
-    cw      = args.grid.w
-    ch      = args.grid.h
-    bubbles = []
-    7.times do |i|
-      bx = (cw * 0.1 + i * cw * 0.13 + Math.sin((t + i * 70) / 180.0) * (cw * 0.04)).round
-      by = (ch * 0.08 + (i * 97) % (ch * 0.75) + Math.cos(t / 220.0 + i) * (ch * 0.03)).round
-      bubbles.concat(disc(bx, by, 14 + (i % 3) * 10,
-                          { r: accent[0], g: accent[1], b: accent[2], a: 38 }, 4))
-    end
-    args.outputs.sprites << bubbles
-
-    # Left accent strip
-    args.outputs.sprites << { x: 0, y: 0, w: 14, h: args.grid.h, path: :solid,
-                              r: accent[0], g: accent[1], b: accent[2] }
+  def slide_margin(args)
+    portrait?(args) ? 48 : 96
   end
 
-  # ---------------------------------------------------------------------------
-  # Slide footer — progress bar + counter + Back button
-  # ---------------------------------------------------------------------------
+  def slide_label(args, x, y, str, size_px, rgb, alpha, align = 0)
+    args.outputs.labels << { x: x, y: y, text: str, size_px: size_px, alignment_enum: align,
+                             vertical_alignment_enum: 1,
+                             r: rgb[0], g: rgb[1], b: rgb[2], a: alpha }.merge(font_opts)
+  end
 
+  # Thin progress line, page counter, hint and Back
   def draw_slide_footer(args, index, accent, touch)
     back = layout(args).btn_back
-
-    args.outputs.sprites << { x: 0, y: 0, w: args.grid.w, h: 6,
-                              path: :solid, r: 255, g: 255, b: 255, a: 28 }
-    args.outputs.sprites << { x: 0, y: 0,
-                              w: (args.grid.w * (index + 1) / SLIDES.length).round,
-                              h: 6, path: :solid,
-                              r: accent[0], g: accent[1], b: accent[2] }
+    w    = args.grid.w
+    rule(args, 0, 0, w, SURFACE, 4)
+    rule(args, 0, 0, (w * (index + 1) / deck_slides(args).length).round, accent, 4)
 
     mid = back.y + back.h / 2
-    args.outputs.labels << {
-      x: args.grid.w / 2, y: mid,
-      text: "#{index + 1} / #{SLIDES.length}",
-      size_enum: fs(args, 3), alignment_enum: 1, vertical_alignment_enum: 1,
-      r: 170, g: 175, b: 205,
-    }
-    args.outputs.labels << {
-      x: 70, y: mid,
-      text: touch ? "Tap left / right" : "Left / Right / Space",
-      size_enum: fs(args, 2), vertical_alignment_enum: 1,
-      r: 130, g: 135, b: 165,
-    }
-    draw_button(args, back, "Back", BTN_CORAL)
+    text(args, back.x - 28, mid, "#{(index + 1).to_s.rjust(2, '0')} / #{deck_slides(args).length}", 1, MUTED, align: 2)
+    unless portrait?(args)
+      text(args, slide_margin(args), mid, touch ? "Tap left / right" : "\u2190 \u2192  or  Space", 0, MUTED)
+    end
+    flat_button(args, back, "Back", accent, 2)
   end
 
-  # ---------------------------------------------------------------------------
-  # Hero slide  (first / last)
-  # ---------------------------------------------------------------------------
-
+  # First and last slide: the title, large
   def draw_hero_slide(args, slide, accent, touch, alpha)
-    cx    = args.grid.w / 2
-    ch    = args.grid.h
     port  = portrait?(args)
+    x     = slide_margin(args)
+    h     = args.grid.h
+    px    = port ? 64 : 84
+    step  = (px * 1.15).round
+    lines = wrap_lines(slide[:title], port ? 16 : 26)
+    y     = port ? h - 220 : h - 170
 
-    # Wrap title tighter in portrait
-    title_wrap  = port ? 18 : 24
-    title_lines = wrap_lines(slide[:title], title_wrap)
-    n           = title_lines.length
+    lines.each_with_index { |t, i| slide_label(args, x, y - i * step, t, px, PAPER, alpha) }
+    y -= (lines.length - 1) * step + step * 0.8
+    rule(args, x + 4, y, 72, accent, 6, alpha)
+    y -= 64
 
-    # In portrait the canvas is much taller — anchor title to upper half
-    title_centre_y = port ? (ch * 0.70).round : (ch * 0.62).round
-    title_step     = port ? 72 : 88
-    first_y        = title_centre_y + ((n - 1) * title_step / 2.0).round
-    labels = []
-
-    title_lines.each_with_index do |t, i|
-      labels << { x: cx, y: first_y - i * title_step, text: t,
-                  size_enum: port ? 14 : 18,
-                  alignment_enum: 1, vertical_alignment_enum: 1,
-                  r: 255, g: 255, b: 255, a: alpha }
-    end
-
-    last_y = first_y - (n - 1) * title_step
-    bar_y  = last_y - 54
-    args.outputs.sprites << { x: cx - 80, y: bar_y, w: 160, h: 8, path: :solid,
-                              r: accent[0], g: accent[1], b: accent[2], a: alpha }
-
-    y     = bar_y - 50
-    lines = (touch && slide[:touch_lines]) || slide[:lines]
-    body_wrap = port ? 32 : 60
-    first = true
-    lines.each do |line|
+    ((touch && slide[:touch_lines]) || slide[:lines]).each_with_index do |line, i|
       if line.strip.empty?
-        y -= 26
+        y -= 24
         next
       end
-      wrap_lines(line, body_wrap).each do |part|
-        size = first ? (touch ? 11 : 10) : (touch ? 9 : 8)
-        size = [size - 2, 3].max if port    # scale down in portrait
-        col  = first ? [accent[0], accent[1], accent[2]] : [215, 222, 255]
-        labels << { x: cx, y: y, text: part, size_enum: size,
-                    alignment_enum: 1, vertical_alignment_enum: 1,
-                    r: col[0], g: col[1], b: col[2], a: alpha }
-        y -= (port ? 42 : 54)
+      wrap_lines(line, port ? 30 : 56).each do |part|
+        slide_label(args, x, y, part, port ? 30 : 34, i == 0 ? accent : MUTED, alpha)
+        y -= port ? 46 : 50
       end
-      first = false
     end
-    args.outputs.labels << labels
   end
 
-  # ---------------------------------------------------------------------------
-  # Section divider slide  ("PART n" + big centred title)
-  # ---------------------------------------------------------------------------
-
+  # Divider slide: "Part n" and the section title
   def draw_section_slide(args, slide, accent, touch, alpha, index)
-    cx    = args.grid.w / 2
-    ch    = args.grid.h
     port  = portrait?(args)
-    wrap  = port ? 22 : 30
-    step  = port ? 54 : 66
+    x     = slide_margin(args)
+    px    = port ? 56 : 72
+    step  = (px * 1.15).round
+    lines = wrap_lines(slide[:title], port ? 18 : 30)
+    y     = (args.grid.h / 2 + (lines.length - 1) * step / 2 + 40).round
 
-    title_lines = wrap_lines(slide[:title], wrap)
-    n           = title_lines.length
-    first_y     = port ? (ch * 0.60).round : (390 + (n - 1) * 33)
-    labels      = []
-
-    labels << { x: cx, y: first_y + (port ? 80 : 100),
-                text: "PART #{slide_section(index)}",
-                size_enum: touch ? 9 : 7,
-                alignment_enum: 1, vertical_alignment_enum: 1,
-                r: accent[0], g: accent[1], b: accent[2], a: alpha }
-
-    title_lines.each_with_index do |t, i|
-      labels << { x: cx, y: first_y - i * step, text: t,
-                  size_enum: port ? 11 : 14,
-                  alignment_enum: 1, vertical_alignment_enum: 1,
-                  r: 255, g: 255, b: 255, a: alpha }
-    end
-
-    last_y = first_y - (n - 1) * step
-    args.outputs.sprites << { x: cx - 80, y: last_y - 54, w: 160, h: 8, path: :solid,
-                              r: accent[0], g: accent[1], b: accent[2], a: alpha }
-    args.outputs.labels << labels
+    slide_label(args, x, y + step, "Part #{slide_section(deck_slides(args), index)}", port ? 30 : 32, accent, alpha)
+    lines.each_with_index { |t, i| slide_label(args, x, y - i * step, t, px, PAPER, alpha) }
+    rule(args, x + 4, y - (lines.length - 1) * step - step * 0.8, 72, accent, 6, alpha)
   end
 
-  # ---------------------------------------------------------------------------
-  # Content slide  (title + underline + auto-sizing bullet card)
-  # ---------------------------------------------------------------------------
-
+  # Content slide: title, rule, bullets that shrink to fit above the footer
   def draw_content_slide(args, slide, accent, touch, alpha, index)
-    labels  = []
-    sprites = []
-    port    = portrait?(args)
-    cw      = args.grid.w
-    ch      = args.grid.h
+    port   = portrait?(args)
+    x      = slide_margin(args)
+    h      = args.grid.h
+    labels = []
 
-    left    = 26   # left margin (right of the accent strip)
-    text_x  = left + 30
-
-    # --- Title ---
-    title_wrap  = port ? 26 : 42
-    title_size  = port ? 7  : 10
-    title_step  = port ? 52 : 64
-    title_lines = wrap_lines(slide[:title], title_wrap)
-
+    title_lines = wrap_lines(slide[:title], port ? 24 : 40)
+    title_step  = port ? 52 : 60
     title_lines.each_with_index do |t, i|
-      labels << { x: left, y: ch - 70 - i * title_step, text: t,
-                  size_enum: title_size,
-                  vertical_alignment_enum: 1,
-                  r: 255, g: 255, b: 255, a: alpha }
+      labels << { x: x, y: h - 90 - i * title_step, text: t, size_enum: port ? 7 : 9,
+                  vertical_alignment_enum: 1, r: PAPER[0], g: PAPER[1], b: PAPER[2], a: alpha }
     end
-    last_title_y = ch - 70 - (title_lines.length - 1) * title_step
-    sprites << { x: left, y: last_title_y - 36, w: 120, h: 6, path: :solid,
-                 r: accent[0], g: accent[1], b: accent[2], a: alpha }
+    last_title_y = h - 90 - (title_lines.length - 1) * title_step
+    rule(args, x + 2, last_title_y - 44, 56, accent, 5, alpha)
 
-    # Faint slide number — anchored to right edge
-    labels << { x: cw - 26, y: ch - 70,
-                text: "#{index + 1}".rjust(2, "0"),
-                size_enum: port ? 14 : 24, alignment_enum: 2, vertical_alignment_enum: 1,
-                r: accent[0], g: accent[1], b: accent[2], a: (45 * alpha / 255) }
-
-    # --- Body area ---
-    body_top    = last_title_y - (port ? 90 : 120)
-    footer_floor = layout(args).btn_back.y + layout(args).btn_back.h + 10
-    lines       = (touch && slide[:touch_lines]) || slide[:lines]
-
-    steps = if port
-              SLIDE_STEPS_PORTRAIT
-            elsif touch
-              SLIDE_STEPS_TOUCH
-            else
-              SLIDE_STEPS_DESKTOP
-            end
+    body_top     = last_title_y - (port ? 110 : 120)
+    footer_floor = layout(args).btn_back.y + layout(args).btn_back.h + 24
+    lines        = (touch && slide[:touch_lines]) || slide[:lines]
+    steps        = port ? SLIDE_STEPS_PORTRAIT : (touch ? SLIDE_STEPS_TOUCH : SLIDE_STEPS_DESKTOP)
 
     size = steps.last[0]; line_h = steps.last[1]; entries = nil
     steps.each do |step|
       candidate  = lines.map { |l| flat, hl = split_head(l); [flat, hl, wrap_lines(flat, step[2])] }
-      height     = candidate.sum { |e| e[2].length * step[1] + 12 }
+      height     = candidate.sum { |e| e[2].length * step[1] + 18 }
       size       = step[0]; line_h = step[1]; entries = candidate
-      bottom_est = body_top - (height - step[1] - 12) - step[1] / 2.0 - 22
-      break if bottom_est >= footer_floor
+      break if body_top - height >= footer_floor
     end
 
-    marker = 12
+    text_x = x + 34
     y      = body_top
-
     entries.each do |_flat, head_len, parts|
       next if parts.empty?
-      sprites << { x: left, y: (y - marker / 2).round, w: marker, h: marker,
-                   path: :solid, r: accent[0], g: accent[1], b: accent[2], a: alpha }
-
+      args.outputs.sprites << { x: x + 2, y: (y - 4).round, w: 10, h: 10, path: :solid,
+                                r: accent[0], g: accent[1], b: accent[2], a: alpha }
       offset = 0
       parts.each do |part|
         start      = offset
         offset    += part.length + 1
         head_chars = (head_len - start).clamp(0, part.length)
-
         if head_chars > 0
           head_text = part[0, head_chars]
-          labels << { x: text_x, y: y, text: head_text, size_enum: size,
-                      vertical_alignment_enum: 1,
+          labels << { x: text_x, y: y, text: head_text, size_enum: size, vertical_alignment_enum: 1,
                       r: accent[0], g: accent[1], b: accent[2], a: alpha }
           rest = part[head_chars, part.length - head_chars].to_s.lstrip
           unless rest.empty?
-            w = text_width(args, head_text, size)
-            labels << { x: text_x + w + 8, y: y, text: rest, size_enum: size,
-                        vertical_alignment_enum: 1, r: 238, g: 240, b: 255, a: alpha }
+            labels << { x: text_x + text_width(args, head_text, size) + 10, y: y, text: rest, size_enum: size,
+                        vertical_alignment_enum: 1, r: PAPER[0], g: PAPER[1], b: PAPER[2], a: alpha }
           end
         else
-          labels << { x: text_x, y: y, text: part, size_enum: size,
-                      vertical_alignment_enum: 1, r: 238, g: 240, b: 255, a: alpha }
+          labels << { x: text_x, y: y, text: part, size_enum: size, vertical_alignment_enum: 1,
+                      r: PAPER[0], g: PAPER[1], b: PAPER[2], a: alpha }
         end
         y -= line_h
       end
-      y -= 12
+      y -= 18
     end
 
-    # Translucent backing card
-    last_center = y + line_h + 12
-    card_top    = (body_top + line_h / 2.0 + 22).round
-    card_bottom = [(last_center - line_h / 2.0 - 22).round, footer_floor].max
-    card_bottom = card_top - 90 if card_top - card_bottom < 90
-
-    args.outputs.sprites << [
-      { x: 20, y: card_bottom, w: cw - 40, h: card_top - card_bottom,
-        path: :solid, r: 255, g: 255, b: 255, a: (20 * alpha / 255) },
-      { x: 20, y: card_bottom, w: 8, h: card_top - card_bottom,
-        path: :solid, r: accent[0], g: accent[1], b: accent[2], a: alpha },
-    ]
-    args.outputs.sprites << sprites
-    args.outputs.labels  << labels
+    args.outputs.labels << labels.map { |l| l.merge(font_opts) }
   end
 
   # ---------------------------------------------------------------------------
@@ -563,18 +583,19 @@ module Main
         args.state.slide_index += pt.x < args.grid.w * 0.35 ? -1 : 1
       end
     end
-    args.state.slide_index = args.state.slide_index.clamp(0, SLIDES.length - 1)
+    slides = deck_slides(args)
+    args.state.slide_index = args.state.slide_index.clamp(0, slides.length - 1)
 
     index = args.state.slide_index
     args.state.slide_shown_at = Kernel.tick_count if index != previous_index || args.state.slide_shown_at.nil?
 
-    slide  = SLIDES[index]
-    accent = ACCENTS[slide_section(index) % ACCENTS.length]
+    slide  = slides[index]
+    accent = STAGE_ACCENTS[slide_section(slides, index) % STAGE_ACCENTS.length]
     alpha  = slide_alpha(args)
 
-    draw_slide_background(args, accent)
+    ink_background(args)
 
-    case slide_kind(index)
+    case slide_kind(slides, index)
     when :hero    then draw_hero_slide(args, slide, accent, touch, alpha)
     when :section then draw_section_slide(args, slide, accent, touch, alpha, index)
     else               draw_content_slide(args, slide, accent, touch, alpha, index)

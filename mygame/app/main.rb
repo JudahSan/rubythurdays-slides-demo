@@ -1,63 +1,77 @@
 # =============================================================================
-# main.rb — Entry point and tick dispatcher
+# main.rb — Load order and the scene dispatcher
 # =============================================================================
-# Load order (explicit require_relative guarantees correctness regardless of
-# DragonRuby's alphabetical auto-load behaviour):
+#   constants.rb        UI palette, fonts, audio paths, slide colours
+#   core/               pointers + hit-testing, music and sound
+#   ui/                 flat UI kit (text menus, rules, buttons) and layout
+#   data/               stage scripts and enemy types (data only)
+#   game/               Bango Bie Riders itself, namespaced under Bango::
+#                       (tuning, viewport, controls, entities, play loop, HUD)
+#   scenes/             one <name>_tick per screen:
+#                       title, play, results, instructions, slides
 #
-#   1. constants.rb              — all game-wide constants
-#   2. helpers/rendering.rb      — gradient, sky, clouds, hills
-#   3. ui/button.rb              — primitives, buttons, text shadow,
-#                                  pointer helpers, music helpers
-#   4. ui/retro_theme.rb         — scanlines, starfield, title bar, etc.
-#   5. entities/player.rb        — player state, movement, firing, joystick
-#   6. entities/explosion.rb     — spawn, update, render explosions
-#   7. systems/collision.rb      — hit detection, target spawning
-#   8. systems/animation.rb      — HUD, touch controls, pause overlay
-#   9. scenes/menu.rb            — title_tick, game_over_tick, nav helpers
-#  10. scenes/slides.rb          — slide deck data and rendering
-#  11. scenes/game.rb            — gameplay_tick, setup_state
+# Scenes are methods on Main; the game is plain modules that take the run's
+# state hash (args.state.play), so it can be read and shown on a slide
+# without the UI around it.
 # =============================================================================
 
 require_relative "constants"
-require_relative "helpers/rendering"
-require_relative "helpers/layout"
+
+require_relative "core/input"
+require_relative "core/audio"
+
 require_relative "ui/button"
-require_relative "ui/retro_theme"
-require_relative "entities/player"
-require_relative "entities/explosion"
-require_relative "systems/collision"
-require_relative "systems/animation"
-require_relative "scenes/menu"
-require_relative "scenes/slides"
+require_relative "ui/minimal"
+require_relative "ui/layout"
+
+require_relative "game/tuning"
+require_relative "game/sprites"
+require_relative "data/stages"
+require_relative "game/viewport"
+require_relative "game/controls"
+require_relative "game/background"
+require_relative "game/effects"
+require_relative "game/pickups"
+require_relative "game/shots"
+require_relative "game/enemies"
+require_relative "game/boss"
+require_relative "game/player"
+require_relative "game/collisions"
+require_relative "game/waves"
+require_relative "game/hud"
+require_relative "game/play"
+
+require_relative "scenes/title"
+require_relative "scenes/play"
+require_relative "scenes/results"
 require_relative "scenes/instructions"
-require_relative "scenes/game"
+require_relative "scenes/slides"
 
 module Main
 
-  # ---------------------------------------------------------------------------
-  # tick — called by DragonRuby once per frame (60 fps)
-  # ---------------------------------------------------------------------------
+  SCENES = %w[title play results instructions slides].freeze
 
   def tick(args)
     args.state.scene     ||= "title"
     args.state.ptrs      ||= []
     args.state.ptrs_prev ||= []
-    args.state.touch_ui = true if args.state.touch_ui.nil?
+    if args.state.touch_ui.nil?
+      args.state.touch_ui = (args.gtk.platform?(:touch) rescue false) ? true : false
+    end
 
     update_pointers(args)
 
-    # M key toggles the touch-control overlay (useful for desktop testing)
+    # M toggles the touch overlay (handy for testing touch layout on desktop)
     args.state.touch_ui = !touch_ui?(args) if args.inputs.keyboard.key_down.m
 
-    # TAB or the Slides / Back button enters / exits the slide deck
+    # TAB or the Slides / Back button flips between the game and the deck
     if args.inputs.keyboard.key_down.tab || slides_button_pressed?(args)
       toggle_slides(args)
     end
 
-    # Dispatch to the active scene
-    send("#{args.state.scene}_tick", args)
+    scene = args.state.scene
+    scene = args.state.scene = "title" unless SCENES.include?(scene)
+    send("#{scene}_tick", args)
   end
 
 end
-
-$gtk.reset
